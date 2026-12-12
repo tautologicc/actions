@@ -29,13 +29,14 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Initialize repository
+    - id: init-repo
       shell: bash
       env:
         directory: ${{ inputs.directory }}
       run: |
+        : initialize repository
         git init --initial-branch=main --object-format=sha256 "$directory"
-    - name: Fetch ref
+    - id: fetch-ref
       shell: bash
       env:
         repository_url: ${{ github.server_url }}/${{ inputs.repository }}.git
@@ -45,6 +46,7 @@ runs:
         fetch_tags: ${{ inputs.fetch-tags }}
         directory: ${{ inputs.directory }}
       run: |
+        : fetch ref
         args=()
         if (( fetch_depth > 0 )); then
           args+=("--depth=$fetch_depth")
@@ -63,12 +65,13 @@ runs:
           "${args[@]}" \
           "$repository_url" \
           "+$ref:refs/remotes/origin/head"
-    - name: Check out fetched ref
+    - id: checkout-ref
       shell: bash
       env:
         repository_url: ${{ github.server_url }}/${{ inputs.repository }}.git
         directory: ${{ inputs.directory }}
       run: |
+        : check out fetched ref
         oid=$(git -C "$directory" rev-parse --verify refs/remotes/origin/head^{commit})
         git -C "$directory" update-ref --no-deref HEAD "$oid"
         git -C "$directory" read-tree --reset -u "$oid"

@@ -69,5 +69,8 @@ runs:
         repository_url: ${{ github.server_url }}/${{ inputs.repository }}.git
         directory: ${{ inputs.directory }}
       run: |
-        git -C "$directory" checkout --detach FETCH_HEAD
-        git -C "$directory" remote add origin "$repository_url"
+        oid=$(git -C "$directory" rev-parse --verify refs/remotes/origin/head^{commit})
+        git -C "$directory" update-ref --no-deref HEAD "$oid"
+        git -C "$directory" read-tree --reset -u "$oid"
+        git -C "$directory" config remote.origin.url "$repository_url"
+        git -C "$directory" config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'

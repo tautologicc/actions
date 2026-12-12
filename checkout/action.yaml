@@ -1,0 +1,73 @@
+name: Checkout
+description: Check out the repository with a minimal, token-scoped git fetch
+inputs:
+  repository:
+    description: Repository to check out, in `owner/name` form
+    required: false
+    default: ${{ github.repository }}
+  ref:
+    description: Ref to fetch (branch, tag, or SHA)
+    required: false
+    default: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || github.ref }}
+  token:
+    description: >-
+      Auth token used to fetch the repository (requires `contents: read`)
+    required: false
+    default: ${{ github.token }}
+  fetch-depth:
+    description: Number of revisions to fetch; 0 fetches the full history
+    required: false
+    default: "1"
+  fetch-tags:
+    description: Whether to fetch tags (`true` or `false`)
+    required: false
+    default: "false"
+  directory:
+    description: Directory to check out into, relative to the workspace
+    required: false
+    default: .
+runs:
+  using: composite
+  steps:
+    - name: Initialize repository
+      shell: bash
+      env:
+        directory: ${{ inputs.directory }}
+      run: |
+        git init --initial-branch=main --object-format=sha256 "$directory"
+    - name: Fetch ref
+      shell: bash
+      env:
+        repository_url: ${{ github.server_url }}/${{ inputs.repository }}.git
+        ref: ${{ inputs.ref }}
+        token: ${{ inputs.token }}
+        fetch_depth: ${{ inputs.fetch-depth }}
+        fetch_tags: ${{ inputs.fetch-tags }}
+        directory: ${{ inputs.directory }}
+      run: |
+        args=()
+        if (( fetch_depth > 0 )); then
+          args+=("--depth=$fetch_depth")
+        fi
+        if [[ $fetch_tags == true ]]; then
+          args+=(--tags)
+        else
+          args+=(--no-tags)
+        fi
+        git \
+          -C "$directory" \
+          -c credential.helper= \
+          -c credential.helper='!printf "username=x-access-token\npassword=%s\n" "$token"; :' \
+          -c credential.useHttpPath=true \
+          fetch \
+          "${args[@]}" \
+          "$repository_url" \
+          "+$ref:refs/remotes/origin/head"
+    - name: Check out fetched ref
+      shell: bash
+      env:
+        repository_url: ${{ github.server_url }}/${{ inputs.repository }}.git
+        directory: ${{ inputs.directory }}
+      run: |
+        git -C "$directory" checkout --detach FETCH_HEAD
+        git -C "$directory" remote add origin "$repository_url"

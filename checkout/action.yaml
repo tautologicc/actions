@@ -1,4 +1,4 @@
-name: Checkout
+name: checkout
 description: Check out the repository with a minimal, token-scoped git fetch
 inputs:
   repository:

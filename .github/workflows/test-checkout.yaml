@@ -1,0 +1,60 @@
+name: Test / checkout
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - checkout/action.yaml
+      - .github/workflows/test-checkout.yaml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - checkout/action.yaml
+      - .github/workflows/test-checkout.yaml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  default-inputs:
+    name: Default inputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Check out repository
+        # Known-good version of the checkout action.
+        uses: tautologicc/actions/checkout@20177ac4cd1d2e1f5389e72284b775b168e229c2a7959d1f8994c4aa4e7d96c4
+      - name: Check out with default inputs
+        uses: ./checkout
+        with:
+          directory: default
+      - name: Verify HEAD resolves to a commit
+        working-directory: default
+        run: git rev-parse --verify HEAD
+      - name: Verify work tree is populated
+        working-directory: default
+        run: test -f checkout/action.yaml
+      - name: Verify work tree is clean
+        working-directory: default
+        run: git status --porcelain | tee /dev/stderr | wc -l | grep -qx 0
+  full-history:
+    name: Full history and tags
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Check out repository
+        # Known-good version of the checkout action.
+        uses: tautologicc/actions/checkout@20177ac4cd1d2e1f5389e72284b775b168e229c2a7959d1f8994c4aa4e7d96c4
+      - name: Check out a specific ref with full history and tags
+        uses: ./checkout
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+          directory: full
+      - name: Verify HEAD matches the requested ref
+        working-directory: full
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Verify clone is not shallow
+        working-directory: full
+        run: test ! -f .git/shallow

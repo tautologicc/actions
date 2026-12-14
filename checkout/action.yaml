@@ -37,25 +37,17 @@ runs:
         repository_url: ${{ github.server_url }}/${{ inputs.repository }}.git
         ref: ${{ inputs.ref }}
         token: ${{ inputs.token }}
-        fetch_depth: ${{ inputs.fetch-depth }}
-        fetch_tags: ${{ inputs.fetch-tags }}
+        arg_depth: ${{ fromJSON(inputs.fetch-depth) > 0 && format('--depth={0}', inputs.fetch-depth) || '' }}
+        arg_tags: ${{ inputs.fetch-tags == 'true' && '--tags' || '--no-tags' }}
       run: |
         : fetch ref
-        args=()
-        if (( fetch_depth > 0 )); then
-          args+=("--depth=$fetch_depth")
-        fi
-        if [[ $fetch_tags == true ]]; then
-          args+=(--tags)
-        else
-          args+=(--no-tags)
-        fi
         git \
           -c credential.helper= \
           -c credential.helper='!printf "username=x-access-token\npassword=%s\n" "$token"; :' \
           -c credential.useHttpPath=true \
           fetch \
-          "${args[@]}" \
+          ${arg_depth:+"$arg_depth"} \
+          "$arg_tags" \
           "$repository_url" \
           "+$ref:refs/remotes/origin/head"
     - id: checkout-ref

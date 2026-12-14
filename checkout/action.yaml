@@ -1,5 +1,5 @@
 name: checkout
-description: Check out the repository with a minimal, token-scoped git fetch
+description: Check out the repository with a minimal, token-scoped Git fetch
 inputs:
   repository:
     description: Repository to check out, in `owner/name` form

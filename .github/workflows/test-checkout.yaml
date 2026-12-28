@@ -33,7 +33,7 @@ jobs:
     steps:
       - name: Check out repository
         # Known-good version of the checkout action.
-        uses: tautologicc/actions/checkout@20177ac4cd1d2e1f5389e72284b775b168e229c2a7959d1f8994c4aa4e7d96c4
+        uses: tautologicc/actions/checkout@209616b99404f927b71c158f04f84c0d9dc60a554e1273fabc0b75fea4ed3944
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -49,7 +49,7 @@ jobs:
     steps:
       - name: Check out repository
         # Known-good version of the checkout action.
-        uses: tautologicc/actions/checkout@20177ac4cd1d2e1f5389e72284b775b168e229c2a7959d1f8994c4aa4e7d96c4
+        uses: tautologicc/actions/checkout@209616b99404f927b71c158f04f84c0d9dc60a554e1273fabc0b75fea4ed3944
       - name: Check out with default inputs
         uses: ./checkout
         with:
@@ -72,7 +72,7 @@ jobs:
     steps:
       - name: Check out repository
         # Known-good version of the checkout action.
-        uses: tautologicc/actions/checkout@20177ac4cd1d2e1f5389e72284b775b168e229c2a7959d1f8994c4aa4e7d96c4
+        uses: tautologicc/actions/checkout@209616b99404f927b71c158f04f84c0d9dc60a554e1273fabc0b75fea4ed3944
       - name: Check out a specific ref with full history and tags
         uses: ./checkout
         with:

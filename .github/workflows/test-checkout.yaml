@@ -4,20 +4,46 @@ on:
     branches:
       - main
     paths:
-      - checkout/action.yaml
       - .github/workflows/test-checkout.yaml
+      - checkout/action.mts
+      - checkout/action.yaml
+      - checkout/action.test.mts
+      - checkout/main.mts
+      - lib/action.mts
+      - lib/git.mts
   pull_request:
     branches:
       - main
     paths:
-      - checkout/action.yaml
       - .github/workflows/test-checkout.yaml
+      - checkout/action.mts
+      - checkout/action.yaml
+      - checkout/action.test.mts
+      - checkout/main.mts
+      - lib/action.mts
+      - lib/git.mts
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Check out repository
+        # Known-good version of the checkout action.
+        uses: tautologicc/actions/checkout@20177ac4cd1d2e1f5389e72284b775b168e229c2a7959d1f8994c4aa4e7d96c4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+      - name: Run action tests
+        run: node --test 'checkout/*.test.mts'
   default-inputs:
     name: Default inputs
+    needs:
+      - unit-tests
     runs-on: ubuntu-latest
     timeout-minutes: 1
     steps:
@@ -39,6 +65,8 @@ jobs:
         run: git status --porcelain | tee /dev/stderr | wc -l | grep -qx 0
   full-history:
     name: Full history and tags
+    needs:
+      - unit-tests
     runs-on: ubuntu-latest
     timeout-minutes: 1
     steps:

@@ -5,7 +5,7 @@ inputs:
     description: Repository to check out, in `owner/name` form
     default: ${{ github.repository }}
   ref:
-    description: Ref to fetch (branch, tag, or SHA)
+    description: Ref to fetch (branch, tag, or commit)
     default: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || github.ref }}
   token:
     description: >-
@@ -21,46 +21,7 @@ inputs:
     description: >-
       Directory to check out into; relative paths resolve against
       `github.workspace`
-    default: ${{ github.workspace }}
+    default: .
 runs:
-  using: composite
-  steps:
-    - id: init-repo
-      shell: bash
-      env:
-        workspace: ${{ inputs.workspace }}
-      run: |
-        : initialize repository
-        git init --initial-branch=main --object-format=sha256 "$workspace"
-    - id: fetch-ref
-      shell: bash
-      working-directory: ${{ inputs.workspace }}
-      env:
-        repository_url: ${{ github.server_url }}/${{ inputs.repository }}.git
-        ref: ${{ inputs.ref }}
-        token: ${{ inputs.token }}
-        arg_depth: ${{ fromJSON(inputs.fetch-depth) > 0 && format('--depth={0}', inputs.fetch-depth) || '' }}
-        arg_tags: ${{ inputs.fetch-tags == 'true' && '--tags' || '--no-tags' }}
-      run: |
-        : fetch ref
-        git \
-          -c credential.helper= \
-          -c credential.helper='!printf "username=x-access-token\npassword=%s\n" "$token"; :' \
-          -c credential.useHttpPath=true \
-          fetch \
-          ${arg_depth:+"$arg_depth"} \
-          "$arg_tags" \
-          "$repository_url" \
-          "+$ref:refs/remotes/origin/head"
-    - id: checkout-ref
-      shell: bash
-      working-directory: ${{ inputs.workspace }}
-      env:
-        repository_url: ${{ github.server_url }}/${{ inputs.repository }}.git
-      run: |
-        : check out fetched ref
-        oid=$(git rev-parse --verify refs/remotes/origin/head^{commit})
-        git update-ref --no-deref HEAD "$oid"
-        git read-tree --reset -u "$oid"
-        git config remote.origin.url "$repository_url"
-        git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
+  using: node24
+  main: main.mts
